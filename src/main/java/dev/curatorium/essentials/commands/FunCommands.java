@@ -61,9 +61,14 @@ public final class FunCommands {
     }
 
     /** Launches a living "projectile" from the player's eyes that pops (no block damage) a second later. */
+    /**
+     * Fires the entity the way the player is looking and blows it up (harmlessly) a second later.
+     * It must keep its AI: mobs with NoAI ignore their velocity entirely, so they'd just hang in
+     * the player's face. It starts a block ahead of the eyes so it doesn't hit the player.
+     */
     static void launch(ServerPlayer me, Entity e) {
         Vec3 look = me.getLookAngle();
-        e.moveTo(me.getX(), me.getEyeY(), me.getZ(), me.getYRot(), me.getXRot());
+        e.moveTo(me.getX() + look.x, me.getEyeY() + look.y - e.getBbHeight() / 2, me.getZ() + look.z, me.getYRot(), me.getXRot());
         e.setDeltaMovement(look.scale(2));
         me.level().addFreshEntity(e);
         Tasks.later(20, () -> {
@@ -84,7 +89,6 @@ public final class FunCommands {
                 ServerPlayer me = self(ctx);
                 Bee bee = EntityType.BEE.create(me.level());
                 if (bee == null) return 0;
-                bee.setNoAi(true);
                 launch(me, bee);
                 return 1;
             }));
@@ -105,7 +109,6 @@ public final class FunCommands {
                 cat.finalizeSpawn(me.serverLevel(), me.serverLevel().getCurrentDifficultyAt(me.blockPosition()),
                         net.minecraft.world.entity.MobSpawnType.COMMAND, null);
                 cat.setBaby(true);
-                cat.setNoAi(true);
                 launch(me, cat);
                 return 1;
             }));
